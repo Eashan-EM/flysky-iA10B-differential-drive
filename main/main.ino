@@ -94,7 +94,14 @@ void loop() {
   Serial.println(pitchVal);
 
   int pitchVal = map(pitchDur, pitchMin, pitchMax, OUT_MIN, OUT_MAX);
+  int rollVal = map(rollDur, rollMin, rollMax, OUT_MIN, OUT_MAX);
+  int yawVal = map(yawDur, yawMin, yawMax, OUT_MIN, OUT_MAX);
+
   pitchVal = constraint(pitchVal, OUT_MIN, OUT_MAX);
+  rollVal = constraint(rollVal, OUT_MIN, OUT_MAX);
+  yawVal = constraint(yawVal, OUT_MIN, OUT_MAX);
+
+  moveVehicle(pitchVal, rollVal, yawVal);
 }
 
 #define FORWARD_DIR 0
@@ -119,10 +126,37 @@ void moveMotor(int direction, int motorPosPin, int motorNegPin, int motorEnbPin,
   analogWirte(abs(value));
 }
 
-void moveVehicle(int pitchVal) {
+/* Converts the OUT_MIN to OUT_MAX mapping of pitch, roll and yaw to a singular value to send to individual motor
+  Inputs:
+    pitchVal: Value of pitch 
+    rollVal: Value of roll
+    yawVal: Value of yaw
+*/
+void moveVehicle(int pitchVal, int rollVal, int yawVal) {
   long leftMotor, rightMotor;
 
   leftMotor = rightMotor = pitchVal;
+
+  /* Formula to set roll
+    The formula handles case whether pitch is positive or negative
+    Let us assume pitch is at some value X and roll is at value Y
+    To rotate left
+      leftMotor = X + XY/255
+      rightMotor = X
+    To rotate right
+      leftMotor = X
+      rightMotor = X - XY/255
+    The change is sign is becuase Y also changes sign going from left to right
+
+    Explaination:
+      When going forward, both motors are at speed X
+      Then if we want left, the left motor slows down from X to 0
+      If we want to turn right, the right motor slows down from X to 0
+  */
+  if (rollVal < OUT_MID && rollVal >= OUT_MIN)
+    leftMotor = pitchVal + pitchVal*rollVal/255;
+  else if (rollVal >= OUT_MID && rollVal <= OUT_MAX
+    rightMotor = pitchVal - pitchVal*rollVal/255;
 
   if (leftMotor >= OUT_MID && leftMotor <= OUT_MAX) {
     moveMotor(FORWARD_DIR, motorLPos, motorLNeg, motorLEnb, leftMotor);
