@@ -158,6 +158,13 @@ void moveVehicle(int pitchVal, int rollVal, int yawVal) {
   else if (rollVal >= OUT_MID && rollVal <= OUT_MAX
     rightMotor = pitchVal - pitchVal*rollVal/255;
 
+  // For Yaw, add the yaw value to left motor and subtract from right motor(actually formula sign should change but as yaw value also changes signs it cancels out), then contraint the values
+  leftMotor += yawVal;
+  rightMotor -= yawVal;
+
+  leftMotor = constraint(leftMotor, OUT_MIN, OUT_MAX);
+  rightMotor = constraint(rightMotor, OUT_MIN, OUT_MAX);
+
   if (leftMotor >= OUT_MID && leftMotor <= OUT_MAX) {
     moveMotor(FORWARD_DIR, motorLPos, motorLNeg, motorLEnb, leftMotor);
   } else if (leftMotor < OUT_MID && leftMotor >= OUT_MIN) {
