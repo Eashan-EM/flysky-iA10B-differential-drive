@@ -1,7 +1,7 @@
 /* 
   Author: EM (greyhatem@gmail.com)
   Description: To control a dual motor based ground vehicle with RC Controller
-  Equipments: This project has been tested with the Flysky-i6S RC Controller and Flysky-iA6B Receiver. An Arduino Nano microcontroller is used
+  Equipments: This project has been tested with the Flysky-i6S RC Controller and Flysky-iA6B Receiver. An Arduino Nano microcontroller is used. L298 motor driver is also used
 */
 
 /* Description of the channels on FS-iA6B reciever
@@ -23,8 +23,9 @@ int yawPin = 5;
 int pitchPin = 3;
 int rollPin = 2;
 
-#define OUT_MAX  255 // Max PWM output for motor dirver, will map to 5V
-#define OUT_MIN -255 // Min PWM output for motor driver, will map to 0V
+#define OUT_MAX  255
+#define OUT_MID  0
+#define OUT_MIN -255
 
 /* Here I explain the Mapping from the controller joystick to outputs to the motor driver
    On the Flysky, the joysticks give PWM values of the range 1000-2000.
@@ -50,7 +51,30 @@ int pitchMin = 1000; // PWM(in microseconds) when pitch is at low
 int pitchMid = 1500; // PWM when pitch is at middle
 int pitchMax = 2000; // PWM when pitch is at max
 
+// Connect the motor driver input pins to the following as required and the corresponding outputs to the motors
+int motorLPos = 7;  // Positive terminal of left motor
+int motorLNeg = 8;  // Negative terminal of left motor
+int motorRPos = 9;  // Positive terminal of right motor
+int motorRNeg = 10; // Negative terminal of right motor
+
+int motorLEnb = 11; // Enable pin for left motor
+int motorREnb = 12; // Enable pin for right motor
+
+
 void setup() {
+  pinMode(throttlePin, INPUT);
+  pinMode(pitchPin, INPUT);
+  pinMode(yawPin, INPUT);
+  pinMode(rollPin, INPUT);
+
+  pinMode(motorLPos, OUTPUT);
+  pinMode(motorLNeg, OUTPUT);
+  pinMode(motorRPos, OUTPUT);
+  pinMode(motorRNeg, OUTPUT);
+
+  pinMode(motorLEnb, OUTPUT);
+  pinMode(motorREnb, OUTPUT);
+
   Serial.begin(115200);
 }
 
@@ -73,6 +97,46 @@ void loop() {
   pitchVal = constraint(pitchVal, OUT_MIN, OUT_MAX);
 }
 
-void moveVehicle(int pitchVal) {
+#define FORWARD_DIR 0
+#define BACKWARD_DIR 1
 
+/* An abstract function to set motor direction and its speed
+  Inputs:
+    direction: Takes the above defined constants, 0 for forward, anything else for backwards
+    motorPosPin: Pin number for positive terminal of motor
+    motorNegPin: Pin number for negative terminal of motor
+    motorEnbPin: Pin number for enable pin of motor
+    value: PWM value to send to the enable pin
+*/
+void moveMotor(int direction, int motorPosPin, int motorNegPin, int motorEnbPin, long value) {
+  if (direction == FORWARD_DIR) {
+    digitalWrite(motorPosPin, HIGH);
+    digitalWrite(motorNegPin, LOW);
+  } else {
+    digitalWrite(motorPosPin, LOW);
+    digitalWrite(motorNegPin, HIGH);
+  }
+  analogWirte(abs(value));
+}
+
+void moveVehicle(int pitchVal) {
+  long leftMotor, rightMotor;
+
+  leftMotor = rightMotor = pitchVal;
+
+  if (leftMotor >= OUT_MID && leftMotor <= OUT_MAX) {
+    moveMotor(FORWARD_DIR, motorLPos, motorLNeg, motorLEnb, leftMotor);
+  } else if (leftMotor < OUT_MID && leftMotor >= OUT_MIN) {
+    moveMotor(BACKWARD_DIR, motorLPos, motorLNeg, motorLEnb, leftMotor);
+  } else {
+    moveMotor(FORWARD_DIR, motorLPos, motorLNeg, motorLEnb, leftMotor);
+  }
+
+  if (rightMotor >= OUT_MID && rightMotor <= OUT_MAX) {
+    moveMotor(FORWARD_DIR, motorRPos, motorRNeg, motorREnb, rightMotor);
+  } else if (rightMotor < OUT_MID && rightMotor >= OUT_MIN) {
+    moveMotor(BACKWARD_DIR, motorRPos, motorRNeg, motorREnb, rightMotor);
+  } else {
+    moveMotor(FORWARD_DIR, motorRPos, motorRNeg, motorREnb, rightMotor);
+  }
 }
