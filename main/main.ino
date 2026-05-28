@@ -164,6 +164,12 @@ void moveVehicle(int pitchVal, int rollVal, int yawVal) {
       When going forward, both motors are at speed X
       Then if we want left, the left motor slows down from X to 0
       If we want to turn right, the right motor slows down from X to 0
+
+    Pros:
+      1) The speed of rotation is capped by the pitch
+    Cons:
+      1) No rotation when pitch is 0
+      2) The radius of turning depends on pitch, so sharp turns cannot be done at low pitch. Issue can be resolved by using yaw
   */
   if (rollVal < OUT_MID && rollVal >= OUT_MIN)
     leftMotor = pitchVal + pitchVal*rollVal/255;
