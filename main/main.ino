@@ -51,14 +51,26 @@ int pitchMin = 1000; // PWM(in microseconds) when pitch is at low
 int pitchMid = 1500; // PWM when pitch is at middle
 int pitchMax = 2000; // PWM when pitch is at max
 
-// Connect the motor driver input pins to the following as required and the corresponding outputs to the motors
-int motorLPos = 7;  // Positive terminal of left motor
-int motorLNeg = 8;  // Negative terminal of left motor
-int motorRPos = 9;  // Positive terminal of right motor
-int motorRNeg = 10; // Negative terminal of right motor
+int rollMin = 1000; // PWM(in microseconds) when roll is at low
+int rollMid = 1500; // PWM when roll is at middle
+int rollMax = 2000; // PWM when roll is at max
 
-int motorLEnb = 11; // Enable pin for left motor
-int motorREnb = 12; // Enable pin for right motor
+int yawMin = 1000; // PWM(in microseconds) when yaw is at low
+int yawMid = 1500; // PWM when yaw is at middle
+int yawMax = 2000; // PWM when yaw is at max
+
+int throttleMin = 1000; // PWM(in microseconds) when throttle is at low
+int throttleMid = 1500; // PWM when throttle is at middle
+int throttleMax = 2000; // PWM when throttle is at max
+
+// Connect the motor driver input pins to the following as required and the corresponding outputs to the motors
+int motorLPos = 6;  // Positive terminal of left motor
+int motorLNeg = 7;  // Negative terminal of left motor
+int motorRPos = 8;  // Positive terminal of right motor
+int motorRNeg = 9;  // Negative terminal of right motor
+
+int motorLEnb = 10; // Enable pin for left motor
+int motorREnb = 11; // Enable pin for right motor
 
 
 void setup() {
