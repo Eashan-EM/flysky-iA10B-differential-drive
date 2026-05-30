@@ -64,10 +64,10 @@ int throttleMid = 1500; // PWM when throttle is at middle
 int throttleMax = 2000; // PWM when throttle is at max
 
 // Connect the motor driver input pins to the following as required and the corresponding outputs to the motors
-int motorLPos = 6;  // Positive terminal of left motor
-int motorLNeg = 7;  // Negative terminal of left motor
-int motorRPos = 8;  // Positive terminal of right motor
-int motorRNeg = 9;  // Negative terminal of right motor
+int motorLPos = 8;  // Positive terminal of left motor
+int motorLNeg = 9;  // Negative terminal of left motor
+int motorRPos = 7;  // Positive terminal of right motor
+int motorRNeg = 6;  // Negative terminal of right motor
 
 int motorLEnb = 10; // Enable pin for left motor
 int motorREnb = 11; // Enable pin for right motor
@@ -92,26 +92,26 @@ void setup() {
 
 void loop() {
   int throttleDur = pulseIn(throttlePin, HIGH);
-  int yawVal = pulseIn(yawPin, HIGH);
-  int pitchVal = pulseIn(pitchPin, HIGH);
-  int rollVal = pulseIn(rollPin, HIGH);
+  int yawDur = pulseIn(yawPin, HIGH);
+  int pitchDur = pulseIn(pitchPin, HIGH);
+  int rollDur = pulseIn(rollPin, HIGH);
 
   Serial.print("Throttle: ");
   Serial.println(throttleDur);
   Serial.print("Yaw: ");
-  Serial.println(yawVal);
+  Serial.println(yawDur);
   Serial.print("Roll: ");
-  Serial.println(rollVal);
+  Serial.println(rollDur);
   Serial.print("Pitch: ");
-  Serial.println(pitchVal);
+  Serial.println(pitchDur);
 
   int pitchVal = map(pitchDur, pitchMin, pitchMax, OUT_MIN, OUT_MAX);
   int rollVal = map(rollDur, rollMin, rollMax, OUT_MIN, OUT_MAX);
   int yawVal = map(yawDur, yawMin, yawMax, OUT_MIN, OUT_MAX);
 
-  pitchVal = constraint(pitchVal, OUT_MIN, OUT_MAX);
-  rollVal = constraint(rollVal, OUT_MIN, OUT_MAX);
-  yawVal = constraint(yawVal, OUT_MIN, OUT_MAX);
+  pitchVal = constrain(pitchVal, OUT_MIN, OUT_MAX);
+  rollVal = constrain(rollVal, OUT_MIN, OUT_MAX);
+  yawVal = constrain(yawVal, OUT_MIN, OUT_MAX);
 
   moveVehicle(pitchVal, rollVal, yawVal);
 }
@@ -135,7 +135,7 @@ void moveMotor(int direction, int motorPosPin, int motorNegPin, int motorEnbPin,
     digitalWrite(motorPosPin, LOW);
     digitalWrite(motorNegPin, HIGH);
   }
-  analogWirte(abs(value));
+  analogWrite(motorEnbPin, abs(value));
 }
 
 /* Converts the OUT_MIN to OUT_MAX mapping of pitch, roll and yaw to a singular value to send to individual motor
@@ -173,15 +173,15 @@ void moveVehicle(int pitchVal, int rollVal, int yawVal) {
   */
   if (rollVal < OUT_MID && rollVal >= OUT_MIN)
     leftMotor = pitchVal + pitchVal*rollVal/255;
-  else if (rollVal >= OUT_MID && rollVal <= OUT_MAX
+  else if (rollVal >= OUT_MID && rollVal <= OUT_MAX)
     rightMotor = pitchVal - pitchVal*rollVal/255;
 
   // For Yaw, add the yaw value to left motor and subtract from right motor(actually formula sign should change but as yaw value also changes signs it cancels out), then contraint the values
   leftMotor += yawVal;
   rightMotor -= yawVal;
 
-  leftMotor = constraint(leftMotor, OUT_MIN, OUT_MAX);
-  rightMotor = constraint(rightMotor, OUT_MIN, OUT_MAX);
+  leftMotor = constrain(leftMotor, OUT_MIN, OUT_MAX);
+  rightMotor = constrain(rightMotor, OUT_MIN, OUT_MAX);
 
   if (leftMotor >= OUT_MID && leftMotor <= OUT_MAX) {
     moveMotor(FORWARD_DIR, motorLPos, motorLNeg, motorLEnb, leftMotor);

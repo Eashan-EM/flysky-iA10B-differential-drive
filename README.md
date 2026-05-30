@@ -6,7 +6,7 @@ This project determines to use an RC controller to control an dual motor ground 
 
 The code has been tested with the following hardware
 
-- Flysky-iA6B 6 channel reciever
+- Flysky-iA10B 6-channel reciever
 
 - Flysky-i6S RC controller
 
@@ -44,10 +44,32 @@ We are going to use individual PWM channel
 
 1. Remove the binding pin
 
-2. Connect the VCC and GND to the arduino, the middle row is VCC and bottom row is GND, connecting just one column is okay
+2. Connect and ESC to the reciever for regulated voltage. 
 
-3. Connect the signal pins on the top row. The exact connection is given in [[main/main.ino|code]]
+3. Connect the VCC and GND to the arduino, the middle row is VCC and bottom row is GND, connecting just one column is okay
 
-4. Connect the motor to the motor driver and then to the arduino as given in [[main/main.ino|code]]
+4. Connect the signal pins on the top row. The exact connection is given in [[main/main.ino|code]]
 
-5. Upload the code
+5. Connect the motor to the motor driver and then to the arduino as given in [[main/main.ino|code]]
+
+6. Upload the code
+
+## Connecting Arduino to the Motor Driver
+
+1. Connect a battery pack to the 12V and GND pins of L298
+
+2. Connect 5V of L298 to 5V of arduino and not to Vin
+
+3. Connect GND of L298 to arduino for common ground
+
+4. Remove jumpers of enable pins of L298
+
+DO NOT REMOVE JUMPER of enable 5V pin
+
+5. Connect all input pins and enable pins of L298 to arduino to digital pins as given in [[main/main.ino|code]]
+
+6. Connect the motor to the L298 outputs as required
+
+Finally the Connection should look like
+
+![connections](imgs/arduino_pin_connections.png)
